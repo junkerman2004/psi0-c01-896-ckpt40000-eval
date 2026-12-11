@@ -1,0 +1,104 @@
+{
+  "job_id": "dlcwmcmbvmbz6o1j",
+  "job_name": "psi0-c01-896-smooth0p8-unimodal-ah3cam-8gpu-b512-40k-frozen-rw4-nc25-sn002",
+  "protocol": "corner1 19x5=95 fresh_phase0 (max_q0_err=1.92e-14)",
+  "checkpoints": [
+    {
+      "step": 40000, "le10": 86, "n": 95, "le10_pct": 90.5, "med_min_cm": 5.30,
+      "held": 30, "held_pct": 31.6, "conv_pct": 34.9, "strict": 12, "strict_pct": 12.6, "fell": 6,
+      "bimodal": {"held": 7, "n": 30, "pct": 23.3},
+      "unimodal": {"held": 23, "n": 65, "pct": 35.4},
+      "by_z": [
+        {"z": "0.00", "cells": "k02–k04", "held": 1, "n": 15, "pct": 6.7},
+        {"z": "0.15", "cells": "k05–k08", "held": 6, "n": 20, "pct": 30.0},
+        {"z": "0.30", "cells": "k09–k12", "held": 10, "n": 20, "pct": 50.0},
+        {"z": "0.45", "cells": "k13–k16", "held": 8, "n": 20, "pct": 40.0},
+        {"z": "0.60", "cells": "k17–k20", "held": 5, "n": 20, "pct": 25.0}
+      ],
+      "elapsed_s": 234.9
+    },
+    {
+      "step": 35000, "le10": 84, "n": 95, "le10_pct": 88.4, "med_min_cm": 5.82,
+      "held": 25, "held_pct": 26.3, "conv_pct": 29.8, "strict": 4, "strict_pct": 4.2, "fell": 10,
+      "bimodal": {"held": 13, "n": 30, "pct": 43.3},
+      "unimodal": {"held": 12, "n": 65, "pct": 18.5},
+      "by_z": [
+        {"z": "0.00", "cells": "k02–k04", "held": 4, "n": 15, "pct": 26.7},
+        {"z": "0.15", "cells": "k05–k08", "held": 7, "n": 20, "pct": 35.0},
+        {"z": "0.30", "cells": "k09–k12", "held": 5, "n": 20, "pct": 25.0},
+        {"z": "0.45", "cells": "k13–k16", "held": 4, "n": 20, "pct": 20.0},
+        {"z": "0.60", "cells": "k17–k20", "held": 5, "n": 20, "pct": 25.0}
+      ],
+      "elapsed_s": 233.7
+    },
+    {
+      "step": 30000, "le10": 77, "n": 95, "le10_pct": 81.1, "med_min_cm": 6.72,
+      "held": 15, "held_pct": 15.8, "conv_pct": 19.5, "strict": 3, "strict_pct": 3.2, "fell": 2,
+      "bimodal": {"held": 3, "n": 30, "pct": 10.0},
+      "unimodal": {"held": 12, "n": 65, "pct": 18.5},
+      "by_z": [
+        {"z": "0.00", "cells": "k02–k04", "held": 0, "n": 15, "pct": 0.0},
+        {"z": "0.15", "cells": "k05–k08", "held": 4, "n": 20, "pct": 20.0},
+        {"z": "0.30", "cells": "k09–k12", "held": 7, "n": 20, "pct": 35.0},
+        {"z": "0.45", "cells": "k13–k16", "held": 3, "n": 20, "pct": 15.0},
+        {"z": "0.60", "cells": "k17–k20", "held": 1, "n": 20, "pct": 5.0}
+      ],
+      "elapsed_s": 234.0
+    },
+    {
+      "step": 25000, "le10": 82, "n": 95, "le10_pct": 86.3, "med_min_cm": 6.70,
+      "held": 23, "held_pct": 24.2, "conv_pct": 28.0, "strict": 16, "strict_pct": 16.8, "fell": 0,
+      "bimodal": {"held": 8, "n": 30, "pct": 26.7},
+      "unimodal": {"held": 15, "n": 65, "pct": 23.1},
+      "by_z": [
+        {"z": "0.00", "cells": "k02–k04", "held": 0, "n": 15, "pct": 0.0},
+        {"z": "0.15", "cells": "k05–k08", "held": 9, "n": 20, "pct": 45.0},
+        {"z": "0.30", "cells": "k09–k12", "held": 9, "n": 20, "pct": 45.0},
+        {"z": "0.45", "cells": "k13–k16", "held": 3, "n": 20, "pct": 15.0},
+        {"z": "0.60", "cells": "k17–k20", "held": 2, "n": 20, "pct": 10.0}
+      ],
+      "elapsed_s": 233.5
+    }
+  ],
+  "comparisons": [
+    {"name": "Psi0 c01-896 (40k 峰)", "held": 31.6, "strict": 12.6, "le10": 90.5, "med": 5.30, "tag": "本轮峰值"},
+    {"name": "Psi0 c01-896 (4权重均)", "held": 24.5, "strict": 9.2, "le10": 86.6, "med": 6.14, "tag": "本轮均值"},
+    {"name": "GR00T c01-896 (30k 峰)", "held": 24.2, "strict": 3.2, "le10": null, "med": 7.18, "tag": "同源对照"},
+    {"name": "GR00T c01-896 (39k 末)", "held": 21.1, "strict": 2.1, "le10": null, "med": 7.59, "tag": "同源对照"},
+    {"name": "GR00T c01-896 (4权重均)", "held": 18.2, "strict": 1.6, "le10": null, "med": 7.54, "tag": "同源均值"},
+    {"name": "Psi0 c01-190 (25k 峰)", "held": 31.6, "strict": 24.2, "le10": 64.2, "med": 7.60, "tag": "旧190基线"}
+  ],
+  "log_trials_40k_k14_k20": [
+    {"trial_id":"c01_k14_p43","cell":14,"min_cm":3.2,"end_cm":3.4,"lift_cm":61.1,"held":1,"strict":1,"fell":0},
+    {"trial_id":"c01_k15_p13","cell":15,"min_cm":5.0,"end_cm":5.4,"lift_cm":60.7,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k15_p14","cell":15,"min_cm":3.7,"end_cm":4.4,"lift_cm":61.3,"held":1,"strict":1,"fell":0},
+    {"trial_id":"c01_k15_p19","cell":15,"min_cm":4.0,"end_cm":4.2,"lift_cm":61.5,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k15_p28","cell":15,"min_cm":69.6,"end_cm":128.7,"lift_cm":0.0,"held":0,"strict":0,"fell":1},
+    {"trial_id":"c01_k15_p39","cell":15,"min_cm":3.4,"end_cm":3.6,"lift_cm":61.1,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k16_p11","cell":16,"min_cm":7.5,"end_cm":43.3,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k16_p33","cell":16,"min_cm":6.0,"end_cm":59.5,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k16_p34","cell":16,"min_cm":5.9,"end_cm":42.6,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k16_p37","cell":16,"min_cm":9.2,"end_cm":67.5,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k16_p40","cell":16,"min_cm":6.7,"end_cm":44.7,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k17_p2","cell":17,"min_cm":4.0,"end_cm":4.6,"lift_cm":86.9,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k17_p12","cell":17,"min_cm":3.9,"end_cm":5.2,"lift_cm":82.9,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k17_p24","cell":17,"min_cm":5.9,"end_cm":29.1,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k17_p27","cell":17,"min_cm":6.6,"end_cm":63.4,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k17_p34","cell":17,"min_cm":5.7,"end_cm":58.6,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k18_p0","cell":18,"min_cm":12.8,"end_cm":12.8,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k18_p4","cell":18,"min_cm":6.2,"end_cm":24.9,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k18_p15","cell":18,"min_cm":4.1,"end_cm":4.3,"lift_cm":88.1,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k18_p46","cell":18,"min_cm":6.7,"end_cm":22.2,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k18_p47","cell":18,"min_cm":5.2,"end_cm":6.0,"lift_cm":82.4,"held":1,"strict":1,"fell":0},
+    {"trial_id":"c01_k19_p14","cell":19,"min_cm":7.6,"end_cm":35.6,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k19_p20","cell":19,"min_cm":4.2,"end_cm":4.3,"lift_cm":90.2,"held":1,"strict":0,"fell":0},
+    {"trial_id":"c01_k19_p27","cell":19,"min_cm":30.6,"end_cm":30.6,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k19_p33","cell":19,"min_cm":6.4,"end_cm":47.0,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k19_p37","cell":19,"min_cm":29.4,"end_cm":29.4,"lift_cm":0.0,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k20_p23","cell":20,"min_cm":3.9,"end_cm":4.3,"lift_cm":74.2,"held":0,"strict":0,"fell":1},
+    {"trial_id":"c01_k20_p25","cell":20,"min_cm":6.3,"end_cm":61.0,"lift_cm":-3.1,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k20_p26","cell":20,"min_cm":3.0,"end_cm":3.3,"lift_cm":71.8,"held":0,"strict":0,"fell":1},
+    {"trial_id":"c01_k20_p27","cell":20,"min_cm":3.2,"end_cm":3.6,"lift_cm":102.6,"held":0,"strict":0,"fell":0},
+    {"trial_id":"c01_k20_p44","cell":20,"min_cm":3.4,"end_cm":3.6,"lift_cm":79.2,"held":0,"strict":0,"fell":1}
+  ]
+}

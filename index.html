@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Psi0 c01-896-unimodal · ckpt_40000 闭环评测可视化看板</title>
+  <style>
+    :root {
+      --bg: #0b1116;
+      --surface: #121b22;
+      --surface-2: #18242d;
+      --border: #253542;
+      --text: #e6eff6;
+      --muted: #8ea3b4;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #132533 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 26px 20px 64px; }
+    .hero {
+      background: linear-gradient(135deg, #132836 0%, #101c26 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56,189,248,.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,.28);
+    }
+    .badge.ok { background: rgba(34,197,94,.14); color: #86efac; border-color: rgba(34,197,94,.35); }
+    .badge.purple { background: rgba(167,139,250,.14); color: #ddd6fe; border-color: rgba(167,139,250,.35); }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0; }
+    .ckpt-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ckpt-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 7px 15px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 600;
+      transition: all 140ms ease;
+    }
+    .ckpt-btn:hover { border-color: var(--accent); color: var(--text); }
+    .ckpt-btn.active {
+      background: rgba(56,189,248,.2); border-color: var(--accent); color: #bae6fd;
+      box-shadow: 0 0 0 1px rgba(56,189,248,.3);
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+    .kpi-val { font-size: 30px; font-weight: 700; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; margin-bottom: 20px; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 960px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0; font-size: 16px; }
+    .meta-note { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .funnel { display: flex; flex-direction: column; gap: 12px; }
+    .f-row { display: flex; flex-direction: column; gap: 5px; }
+    .f-top { display: flex; justify-content: space-between; font-size: 13px; }
+    .f-track {
+      height: 12px; background: #0c141a; border-radius: 999px;
+      border: 1px solid #1e2d38; overflow: hidden;
+    }
+    .f-fill { height: 100%; border-radius: 999px; transition: width 300ms ease; }
+    .split-box {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .mini-stat {
+      background: #0d151c; border: 1px solid #1e2d38; border-radius: 10px; padding: 10px 12px;
+    }
+    .mini-stat .lbl { font-size: 12px; color: var(--muted); }
+    .mini-stat .val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .z-bars {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+      align-items: end; height: 220px; padding: 14px 8px 6px;
+      background: #0d151c; border: 1px solid #1e2d38; border-radius: 12px;
+    }
+    .z-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      height: 100%; gap: 6px;
+    }
+    .z-pct { font-size: 13px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .z-bar {
+      width: 100%; max-width: 56px; border-radius: 8px 8px 3px 3px;
+      transition: height 300ms ease, opacity 150ms ease;
+    }
+    .z-bar:hover { opacity: 0.85; }
+    .z-lbl { font-size: 12px; color: var(--text); font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .z-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .z-callout {
+      margin-top: 12px; display: flex; justify-content: space-between; flex-wrap: wrap;
+      gap: 8px; font-size: 12px;
+    }
+    .cmp-list { display: flex; flex-direction: column; gap: 13px; }
+    .cmp-item { display: flex; flex-direction: column; gap: 5px; }
+    .cmp-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; gap: 8px; }
+    .cmp-tag {
+      font-size: 11px; padding: 1px 7px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .cmp-tracks { display: flex; flex-direction: column; gap: 4px; }
+    .diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .diag-card {
+      background: #0d151c; border: 1px solid #1e2d38; border-radius: 12px; padding: 14px 16px;
+      font-size: 13px; color: #cbd5e1;
+    }
+    .diag-card h3 { margin: 0 0 6px; font-size: 14px; color: var(--text); }
+    .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid #1e2d38; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    th, td { padding: 8px 11px; text-align: left; border-bottom: 1px solid #1d2b35; white-space: nowrap; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+    tr.ok-row { background: rgba(34,197,94,.07); }
+    tr.fell-row { background: rgba(239,68,68,.08); }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .pill-ok { background: rgba(34,197,94,.16); color: #86efac; border: 1px solid rgba(34,197,94,.38); }
+    .pill-strict { background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.45); }
+    .pill-fell { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .pill-miss { background: rgba(148,163,184,.12); color: #cbd5e1; border: 1px solid rgba(148,163,184,.25); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fbtn {
+      border: 1px solid var(--border); background: #0d151c; color: var(--muted);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .fbtn.active { border-color: var(--accent); color: #bae6fd; background: rgba(56,189,248,.15); }
+    footer { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge ok">Status: Succeeded · 40k Steps</span>
+      <span class="badge">Psi0 · Frozen Qwen3-VL-2B + 498M MMDiT</span>
+      <span class="badge">896 Unimodal · 3-Cam Active-Head 256×384</span>
+      <span class="badge purple">fresh_phase0 · max_q0_err = 1.92e-14</span>
+      <span class="badge">DLC: dlcwmcmbvmbz6o1j</span>
+    </div>
+    <h1>Psi0 <code>c01-896-unimodal</code> 闭环评测交互式看板</h1>
+    <p class="sub">
+      8×A100-80GB（BS=512, lr=1.4e-4, rwrist 4×/2×, near_close=0.25 [−60,+50], state_drop=0.2, state_noise=0.02）训练完成并自动在 19×5=95 局零 Gap 闭环协议上评测最新 4 个权重（<code>25k / 30k / 35k / 40k</code>）。
+    </p>
+    <div class="ckpt-bar">
+      <div class="pill-group">
+        <span style="font-size:13px;color:var(--muted);">切换查看权重：</span>
+        <button class="ckpt-btn active" data-step="40000">ckpt_40000 ★峰值</button>
+        <button class="ckpt-btn" data-step="35000">ckpt_35000</button>
+        <button class="ckpt-btn" data-step="30000">ckpt_30000</button>
+        <button class="ckpt-btn" data-step="25000">ckpt_25000</button>
+      </div>
+      <span class="meta-note" id="ckptMeta">elapsed = 234.9s · 16 workers / 8 GPUs</span>
+    </div>
+  </section>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>闭环三级转化漏斗（<span id="funnelStep">ckpt_40000</span>）</h2>
+        <span class="meta-note">95 trials = 19 cells × 5</span>
+      </div>
+      <div class="funnel" id="funnelBox"></div>
+      <div class="split-box" id="splitBox"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>5 层台阶高度 Held 成功率（<code>z = 0.00 ~ 0.60 m</code>）</h2>
+        <span class="meta-note" id="zTip">各层对应格子：k02–k20</span>
+      </div>
+      <div class="z-bars" id="zBars"></div>
+      <div class="z-callout" id="zCallout"></div>
+    </div>
+  </section>
+
+  <section class="grid-2-eq">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>4 权重演进趋势（<code>25k → 40k</code>）</h2>
+        <span class="meta-note">
+          <span style="color:var(--ok)">■ ≤10cm</span> &nbsp;
+          <span style="color:var(--accent)">■ Held</span> &nbsp;
+          <span style="color:var(--warn)">■ Strict</span>
+        </span>
+      </div>
+      <svg id="trendSvg" viewBox="0 0 540 235" style="width:100%;height:auto;display:block;"></svg>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Step</th><th>≤10cm</th><th>MedMin</th><th>Held</th><th>Conv</th><th>Strict</th><th>Fell</th></tr>
+          </thead>
+          <tbody id="stepSummaryTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>同基准 95 局横向对比（Psi0 896 vs GR00T 896 vs Psi0 190）</h2>
+        <span class="meta-note">上条 Held · 下条 Strict</span>
+      </div>
+      <div class="cmp-list" id="cmpList"></div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <div class="panel-head" style="margin-bottom:10px;">
+          <h2 style="font-size:14px;">中位最小手-罐距 <code>MedMin</code>（越低越准）</h2>
+          <span class="meta-note">单位：cm</span>
+        </div>
+        <div class="cmp-list" id="medList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom:20px;">
+    <div class="panel-head">
+      <h2>核心诊断结论</h2>
+      <span class="meta-note">围绕「手进 ≤10 cm」与「抓起 Held / Strict」</span>
+    </div>
+    <div class="diag-grid">
+      <div class="diag-card">
+        <h3>1. 896 扩量彻底打通「手进 ≤10 cm」</h3>
+        Psi0 在 <code>ckpt_40000</code> 达到 <strong style="color:var(--ok)">86/95 (90.5%)</strong> 进 10 cm、中位手-罐距压进 <strong style="color:var(--ok)">5.30 cm</strong>，较上一轮 190 条（64.2% / 7.60 cm）分别提升 <strong>+26.3 pp</strong> 与 <strong>−2.30 cm</strong>，同时全面领先同源 GR00T 896（峰值 Held 31.6% vs 24.2%，Strict 16.8% vs 3.2%）。
+      </div>
+      <div class="diag-card">
+        <h3>2. <code>z = 0.00 m</code> 最低层为双架构共同洼地</h3>
+        在 <code>z = 0.00</code>（<code>k02–k04</code>）层，Psi0 40k 仅 <strong>1/15 (6.7%)</strong>（25k/30k 为 0/15），同源 GR00T 896 同样仅 0/15 – 1/15，说明 <code>896-smooth0p8</code> 数据在地面低台阶层的抓取轨迹存在共性短板。
+      </div>
+      <div class="diag-card">
+        <h3>3. 后期权重 <code>k20</code> 出现「已抬起但摔倒」失分</h3>
+        从 DLC 日志可见，40k 在 <code>k20</code> 的 5 局里有 <strong>4 局已把罐子抬高 71.8–102.6 cm</strong>，却因起身失衡出现 3 局 <code>fell=1</code>；同时 <code>k16</code> 5/5 全部进入 10 cm（5.9–9.2 cm）但 0/5 抬起，是下一轮重点提分格。
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2><code>ckpt_40000</code> 高台阶实测明细（DLC 日志直采 <code>k14–k20</code> · 31 局样本）</h2>
+      <div class="filter-row" id="trialFilters">
+        <button class="fbtn active" data-f="all">全部 (31)</button>
+        <button class="fbtn" data-f="held">Held 成功</button>
+        <button class="fbtn" data-f="lift_fell">已抬起但摔倒/未稳</button>
+        <button class="fbtn" data-f="in10_miss">进 ≤10cm 未抬起</button>
+      </div>
+    </div>
+    <p class="sub" style="font-size:12.5px;margin-bottom:8px;">
+      注：当前 DSW <code>/mnt/data</code> OSS FUSE 处于断连状态（<code>Errno 107</code>），全量 95 局汇总数据已完整提取自 PAI-DLC 日志 <code>summary.md</code>；下表展示日志尾段完整保留的 31 局高台阶逐局明细（待挂载恢复后可补齐全部 19 格明细与三视角视频）。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Trial</th><th>Cell</th><th>min_cm</th><th>end_cm</th><th>lift_cm</th><th>状态</th><th>诊断标签</th></tr>
+        </thead>
+        <tbody id="trialTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Generated for junkerman2004 · Psi0 Active-Head A3 Stairs Evaluation · DLC Job <code>dlcwmcmbvmbz6o1j</code>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  checkpoints: [
+    {
+      step: 40000, le10: 86, n: 95, le10_pct: 90.5, med_min_cm: 5.30,
+      held: 30, held_pct: 31.6, conv_pct: 34.9, strict: 12, strict_pct: 12.6, fell: 6,
+      bimodal: { held: 7, n: 30, pct: 23.3 },
+      unimodal: { held: 23, n: 65, pct: 35.4 },
+      by_z: [
+        { z: "0.00m", cells: "k02–k04", held: 1, n: 15, pct: 6.7 },
+        { z: "0.15m", cells: "k05–k08", held: 6, n: 20, pct: 30.0 },
+        { z: "0.30m", cells: "k09–k12", held: 10, n: 20, pct: 50.0 },
+        { z: "0.45m", cells: "k13–k16", held: 8, n: 20, pct: 40.0 },
+        { z: "0.60m", cells: "k17–k20", held: 5, n: 20, pct: 25.0 }
+      ],
+      elapsed_s: 234.9
+    },
+    {
+      step: 35000, le10: 84, n: 95, le10_pct: 88.4, med_min_cm: 5.82,
+      held: 25, held_pct: 26.3, conv_pct: 29.8, strict: 4, strict_pct: 4.2, fell: 10,
+      bimodal: { held: 13, n: 30, pct: 43.3 },
+      unimodal: { held: 12, n: 65, pct: 18.5 },
+      by_z: [
+        { z: "0.00m", cells: "k02–k04", held: 4, n: 15, pct: 26.7 },
+        { z: "0.15m", cells: "k05–k08", held: 7, n: 20, pct: 35.0 },
+        { z: "0.30m", cells: "k09–k12", held: 5, n: 20, pct: 25.0 },
+        { z: "0.45m", cells: "k13–k16", held: 4, n: 20, pct: 20.0 },
+        { z: "0.60m", cells: "k17–k20", held: 5, n: 20, pct: 25.0 }
+      ],
+      elapsed_s: 233.7
+    },
+    {
+      step: 30000, le10: 77, n: 95, le10_pct: 81.1, med_min_cm: 6.72,
+      held: 15, held_pct: 15.8, conv_pct: 19.5, strict: 3, strict_pct: 3.2, fell: 2,
+      bimodal: { held: 3, n: 30, pct: 10.0 },
+      unimodal: { held: 12, n: 65, pct: 18.5 },
+      by_z: [
+        { z: "0.00m", cells: "k02–k04", held: 0, n: 15, pct: 0.0 },
+        { z: "0.15m", cells: "k05–k08", held: 4, n: 20, pct: 20.0 },
+        { z: "0.30m", cells: "k09–k12", held: 7, n: 20, pct: 35.0 },
+        { z: "0.45m", cells: "k13–k16", held: 3, n: 20, pct: 15.0 },
+        { z: "0.60m", cells: "k17–k20", held: 1, n: 20, pct: 5.0 }
+      ],
+      elapsed_s: 234.0
+    },
+    {
+      step: 25000, le10: 82, n: 95, le10_pct: 86.3, med_min_cm: 6.70,
+      held: 23, held_pct: 24.2, conv_pct: 28.0, strict: 16, strict_pct: 16.8, fell: 0,
+      bimodal: { held: 8, n: 30, pct: 26.7 },
+      unimodal: { held: 15, n: 65, pct: 23.1 },
+      by_z: [
+        { z: "0.00m", cells: "k02–k04", held: 0, n: 15, pct: 0.0 },
+        { z: "0.15m", cells: "k05–k08", held: 9, n: 20, pct: 45.0 },
+        { z: "0.30m", cells: "k09–k12", held: 9, n: 20, pct: 45.0 },
+        { z: "0.45m", cells: "k13–k16", held: 3, n: 20, pct: 15.0 },
+        { z: "0.60m", cells: "k17–k20", held: 2, n: 20, pct: 10.0 }
+      ],
+      elapsed_s: 233.5
+    }
+  ],
+  comparisons: [
+    { name: "Psi0 c01-896 (40k 峰)", held: 31.6, strict: 12.6, med: 5.30, tag: "本轮峰值", col: "var(--accent)" },
+    { name: "Psi0 c01-896 (4权重均)", held: 24.5, strict: 9.2, med: 6.14, tag: "本轮均值", col: "#60a5fa" },
+    { name: "GR00T c01-896 (30k 峰)", held: 24.2, strict: 3.2, med: 7.18, tag: "同源峰值", col: "var(--purple)" },
+    { name: "GR00T c01-896 (39k 末)", held: 21.1, strict: 2.1, med: 7.59, tag: "同源末期", col: "#c084fc" },
+    { name: "GR00T c01-896 (4权重均)", held: 18.2, strict: 1.6, med: 7.54, tag: "同源均值", col: "#818cf8" },
+    { name: "Psi0 c01-190 (25k 峰)", held: 31.6, strict: 24.2, med: 7.60, tag: "旧190基线", col: "var(--ok)" }
+  ],
+  trials40k: [
+    { id:"c01_k14_p43", cell:14, min:3.2, end:3.4, lift:61.1, held:1, strict:1, fell:0 },
+    { id:"c01_k15_p13", cell:15, min:5.0, end:5.4, lift:60.7, held:1, strict:0, fell:0 },
+    { id:"c01_k15_p14", cell:15, min:3.7, end:4.4, lift:61.3, held:1, strict:1, fell:0 },
+    { id:"c01_k15_p19", cell:15, min:4.0, end:4.2, lift:61.5, held:1, strict:0, fell:0 },
+    { id:"c01_k15_p28", cell:15, min:69.6, end:128.7, lift:0.0, held:0, strict:0, fell:1 },
+    { id:"c01_k15_p39", cell:15, min:3.4, end:3.6, lift:61.1, held:1, strict:0, fell:0 },
+    { id:"c01_k16_p11", cell:16, min:7.5, end:43.3, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k16_p33", cell:16, min:6.0, end:59.5, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k16_p34", cell:16, min:5.9, end:42.6, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k16_p37", cell:16, min:9.2, end:67.5, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k16_p40", cell:16, min:6.7, end:44.7, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k17_p2",  cell:17, min:4.0, end:4.6, lift:86.9, held:1, strict:0, fell:0 },
+    { id:"c01_k17_p12", cell:17, min:3.9, end:5.2, lift:82.9, held:1, strict:0, fell:0 },
+    { id:"c01_k17_p24", cell:17, min:5.9, end:29.1, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k17_p27", cell:17, min:6.6, end:63.4, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k17_p34", cell:17, min:5.7, end:58.6, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k18_p0",  cell:18, min:12.8, end:12.8, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k18_p4",  cell:18, min:6.2, end:24.9, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k18_p15", cell:18, min:4.1, end:4.3, lift:88.1, held:1, strict:0, fell:0 },
+    { id:"c01_k18_p46", cell:18, min:6.7, end:22.2, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k18_p47", cell:18, min:5.2, end:6.0, lift:82.4, held:1, strict:1, fell:0 },
+    { id:"c01_k19_p14", cell:19, min:7.6, end:35.6, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k19_p20", cell:19, min:4.2, end:4.3, lift:90.2, held:1, strict:0, fell:0 },
+    { id:"c01_k19_p27", cell:19, min:30.6, end:30.6, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k19_p33", cell:19, min:6.4, end:47.0, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k19_p37", cell:19, min:29.4, end:29.4, lift:0.0, held:0, strict:0, fell:0 },
+    { id:"c01_k20_p23", cell:20, min:3.9, end:4.3, lift:74.2, held:0, strict:0, fell:1 },
+    { id:"c01_k20_p25", cell:20, min:6.3, end:61.0, lift:-3.1, held:0, strict:0, fell:0 },
+    { id:"c01_k20_p26", cell:20, min:3.0, end:3.3, lift:71.8, held:0, strict:0, fell:1 },
+    { id:"c01_k20_p27", cell:20, min:3.2, end:3.6, lift:102.6, held:0, strict:0, fell:0 },
+    { id:"c01_k20_p44", cell:20, min:3.4, end:3.6, lift:79.2, held:0, strict:0, fell:1 }
+  ]
+};
+
+function renderCheckpoint(step) {
+  const d = DATA.checkpoints.find(c => c.step === step) || DATA.checkpoints[0];
+  document.getElementById("ckptMeta").textContent = `elapsed = ${d.elapsed_s}s · 16 workers / 8 GPUs · ckpt_${d.step}`;
+  document.getElementById("funnelStep").textContent = `ckpt_${d.step}`;
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">手进 ≤10 cm 接近率</div>
+      <div class="kpi-val" style="color:var(--ok)">${d.le10_pct.toFixed(1)}%</div>
+      <div class="kpi-sub">${d.le10}/${d.n} 局 · 较 190 峰值 +${(d.le10_pct - 64.2).toFixed(1)} pp</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">中位最小手-罐距 MedMin</div>
+      <div class="kpi-val" style="color:var(--accent)">${d.med_min_cm.toFixed(2)} cm</div>
+      <div class="kpi-sub">GR00T 896 最佳 7.16 cm</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">抓起成功率 Held</div>
+      <div class="kpi-val" style="color:#60a5fa">${d.held_pct.toFixed(1)}%</div>
+      <div class="kpi-sub">${d.held}/${d.n} 局 · 进 10cm 转化 ${d.conv_pct.toFixed(1)}%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">严格达标 Strict</div>
+      <div class="kpi-val" style="color:var(--warn)">${d.strict_pct.toFixed(1)}%</div>
+      <div class="kpi-sub">${d.strict}/${d.n} 局 · 摔倒 Fell = ${d.fell}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">13-Unimodal vs 6-Bimodal</div>
+      <div class="kpi-val" style="color:var(--purple)">${d.unimodal.pct.toFixed(1)}%</div>
+      <div class="kpi-sub">${d.unimodal.held}/65 vs Bimodal ${d.bimodal.held}/30 (${d.bimodal.pct.toFixed(1)}%)</div>
+    </div>
+  `;
+
+  const funnelItems = [
+    { label: "总评测局数（19 格 × 5）", val: `${d.n}/${d.n}`, pct: 100.0, col: "#64748b" },
+    { label: "手进 ≤10 cm 门槛", val: `${d.le10}/${d.n}`, pct: d.le10_pct, col: "var(--ok)" },
+    { label: "成功抓起 Held（进 10cm 转化 " + d.conv_pct.toFixed(1) + "%）", val: `${d.held}/${d.n}`, pct: d.held_pct, col: "var(--accent)" },
+    { label: "严格达标 Strict（站稳且不滑落）", val: `${d.strict}/${d.n}`, pct: d.strict_pct, col: "var(--warn)" },
+    { label: "摔倒 Fell", val: `${d.fell}/${d.n}`, pct: +(100 * d.fell / d.n).toFixed(1), col: "var(--danger)" }
+  ];
+  document.getElementById("funnelBox").innerHTML = funnelItems.map(f => `
+    <div class="f-row">
+      <div class="f-top"><span>${f.label}</span><span class="meta-note" style="color:var(--text)">${f.val} (${f.pct.toFixed(1)}%)</span></div>
+      <div class="f-track"><div class="f-fill" style="width:${f.pct}%;background:${f.col};"></div></div>
+    </div>
+  `).join("");
+
+  document.getElementById("splitBox").innerHTML = `
+    <div class="mini-stat">
+      <div class="lbl">6-Bimodal Split 格 (k03/04/05/11/17/18)</div>
+      <div class="val" style="color:var(--purple)">${d.bimodal.held}/${d.bimodal.n} <span style="font-size:14px;color:var(--muted)">(${d.bimodal.pct.toFixed(1)}%)</span></div>
+    </div>
+    <div class="mini-stat">
+      <div class="lbl">13-Naturally Unimodal 格</div>
+      <div class="val" style="color:var(--accent)">${d.unimodal.held}/${d.unimodal.n} <span style="font-size:14px;color:var(--muted)">(${d.unimodal.pct.toFixed(1)}%)</span></div>
+    </div>
+  `;
+
+  document.getElementById("zBars").innerHTML = d.by_z.map(z => {
+    const h = Math.max(8, Math.round((z.pct / 55) * 142));
+    const col = z.pct < 15 ? "var(--danger)" : (z.pct >= 40 ? "var(--ok)" : "var(--accent)");
+    return `
+      <div class="z-col" title="${z.z} (${z.cells}): ${z.held}/${z.n} (${z.pct}%)">
+        <div class="z-pct" style="color:${col}">${z.pct.toFixed(1)}%</div>
+        <div class="z-bar" style="height:${h}px;background:${col};"></div>
+        <div class="z-lbl">z=${z.z}</div>
+        <div class="z-sub">${z.cells} · ${z.held}/${z.n}</div>
+      </div>
+    `;
+  }).join("");
+
+  const minZ = [...d.by_z].sort((a,b) => a.pct - b.pct)[0];
+  const maxZ = [...d.by_z].sort((a,b) => b.pct - a.pct)[0];
+  document.getElementById("zCallout").innerHTML = `
+    <span style="color:#fca5a5;">最低层洼地：z=${minZ.z} (${minZ.cells}) ${minZ.held}/${minZ.n} (${minZ.pct.toFixed(1)}%)</span>
+    <span style="color:#86efac;">最佳台阶层：z=${maxZ.z} (${maxZ.cells}) ${maxZ.held}/${maxZ.n} (${maxZ.pct.toFixed(1)}%)</span>
+  `;
+}
+
+function renderStatic() {
+  const ordered = [...DATA.checkpoints].sort((a,b) => a.step - b.step);
+  const W = 540, H = 235, padL = 42, padR = 24, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xs = ordered.map((_, i) => padL + (i / (ordered.length - 1)) * plotW);
+  const y = v => padT + plotH - (v / 100) * plotH;
+  let svg = "";
+  [0, 25, 50, 75, 100].forEach(g => {
+    const gy = y(g);
+    svg += `<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="#253542" stroke-dasharray="${g===0?'':'4,4'}"/>`;
+    svg += `<text x="${padL-8}" y="${gy+4}" text-anchor="end" font-size="11" fill="#8ea3b4" font-family="monospace">${g}%</text>`;
+  });
+  ordered.forEach((d, i) => {
+    svg += `<text x="${xs[i]}" y="${H-10}" text-anchor="middle" font-size="12" fill="#e6eff6" font-family="monospace">${d.step/1000}k</text>`;
+  });
+  [
+    { key: "le10_pct", col: "#22c55e", dy: -9 },
+    { key: "held_pct", col: "#38bdf8", dy: -9 },
+    { key: "strict_pct", col: "#f59e0b", dy: 16 }
+  ].forEach(s => {
+    const pts = ordered.map((d, i) => `${xs[i]},${y(d[s.key])}`).join(" ");
+    svg += `<polyline fill="none" stroke="${s.col}" stroke-width="2.6" points="${pts}"/>`;
+    ordered.forEach((d, i) => {
+      svg += `<circle cx="${xs[i]}" cy="${y(d[s.key])}" r="4.5" fill="${s.col}"/>`;
+      svg += `<text x="${xs[i]}" y="${y(d[s.key]) + s.dy}" text-anchor="middle" font-size="11" fill="${s.col}" font-family="monospace">${d[s.key].toFixed(1)}%</text>`;
+    });
+  });
+  document.getElementById("trendSvg").innerHTML = svg;
+
+  document.getElementById("stepSummaryTbody").innerHTML = DATA.checkpoints.map(d => `
+    <tr class="${d.step === 40000 ? 'ok-row' : ''}">
+      <td><strong>${d.step}</strong></td>
+      <td style="color:var(--ok)">${d.le10}/95 (${d.le10_pct}%)</td>
+      <td>${d.med_min_cm.toFixed(2)} cm</td>
+      <td style="color:var(--accent)"><strong>${d.held}/95 (${d.held_pct}%)</strong></td>
+      <td>${d.conv_pct}%</td>
+      <td style="color:var(--warn)">${d.strict}/95 (${d.strict_pct}%)</td>
+      <td style="color:${d.fell >= 6 ? 'var(--danger)' : 'var(--muted)'}">${d.fell}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("cmpList").innerHTML = DATA.comparisons.map(c => `
+    <div class="cmp-item">
+      <div class="cmp-top">
+        <span><strong>${c.name}</strong> <span class="cmp-tag">${c.tag}</span></span>
+        <span class="meta-note" style="color:var(--text)">Held ${c.held.toFixed(1)}% · Strict ${c.strict.toFixed(1)}%</span>
+      </div>
+      <div class="cmp-tracks">
+        <div class="f-track" style="height:10px;"><div class="f-fill" style="width:${(c.held/38)*100}%;background:${c.col};"></div></div>
+        <div class="f-track" style="height:6px;border:none;"><div class="f-fill" style="width:${(c.strict/38)*100}%;background:var(--warn);opacity:.85;"></div></div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("medList").innerHTML = DATA.comparisons.map(c => `
+    <div class="cmp-item">
+      <div class="cmp-top">
+        <span>${c.name}</span>
+        <span class="meta-note" style="color:${c.med < 6 ? 'var(--ok)' : 'var(--text)'}">${c.med.toFixed(2)} cm</span>
+      </div>
+      <div class="f-track" style="height:8px;"><div class="f-fill" style="width:${(c.med/8.5)*100}%;background:${c.med < 6 ? 'var(--ok)' : '#64748b'};"></div></div>
+    </div>
+  `).join("");
+}
+
+function renderTrials(filter) {
+  const rows = DATA.trials40k.filter(t => {
+    if (filter === "held") return t.held === 1;
+    if (filter === "lift_fell") return t.held === 0 && (t.lift >= 10 || t.fell === 1);
+    if (filter === "in10_miss") return t.held === 0 && t.min <= 10 && t.lift < 10 && t.fell === 0;
+    return true;
+  });
+  document.getElementById("trialTbody").innerHTML = rows.map(t => {
+    let pill = '<span class="pill pill-miss">未抓起</span>';
+    let diag = t.min <= 10 ? "进 ≤10cm 擦边未抬起" : "未进入 10cm 门槛";
+    let cls = "";
+    if (t.strict) { pill = '<span class="pill pill-strict">STRICT ★</span>'; diag = "抓稳且完美站稳"; cls = "ok-row"; }
+    else if (t.held) { pill = '<span class="pill pill-ok">HELD</span>'; diag = "成功抓起并保持"; cls = "ok-row"; }
+    else if (t.fell && t.lift >= 10) { pill = '<span class="pill pill-fell">抬起后摔倒</span>'; diag = `已抬高 ${t.lift.toFixed(1)}cm 后失衡摔倒`; cls = "fell-row"; }
+    else if (t.fell) { pill = '<span class="pill pill-fell">FELL</span>'; diag = "接近/动作过程摔倒"; cls = "fell-row"; }
+    else if (t.lift >= 10) { pill = '<span class="pill pill-miss">抬起未终持</span>'; diag = `最高抬起 ${t.lift.toFixed(1)}cm`; }
+    return `
+      <tr class="${cls}">
+        <td>${t.id}</td>
+        <td>k${t.cell}</td>
+        <td style="color:${t.min<=6?'var(--ok)':(t.min<=10?'var(--accent)':'var(--danger)')}">${t.min.toFixed(1)} cm</td>
+        <td>${t.end.toFixed(1)} cm</td>
+        <td style="color:${t.lift>=50?'var(--ok)':'var(--muted)'}">${t.lift.toFixed(1)} cm</td>
+        <td>${pill}</td>
+        <td style="color:var(--muted);font-family:inherit;">${diag}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll(".ckpt-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".ckpt-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderCheckpoint(Number(btn.dataset.step));
+  });
+});
+
+document.querySelectorAll(".fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTrials(btn.dataset.f);
+  });
+});
+
+renderStatic();
+renderCheckpoint(40000);
+renderTrials("all");
+</script>
+</body>
+</html>
