@@ -1,0 +1,46 @@
+{
+  "checkpoint": "/dev/shm/ckpt_40k_vid/ckpt_40000",
+  "cams": [
+    "right_hand",
+    "right_eye",
+    "chest"
+  ],
+  "state_mode": "active_33",
+  "seed": 42,
+  "elapsed_s": 330.4,
+  "overall": {
+    "n": 95,
+    "held": 26,
+    "held_pct": 27.37,
+    "strict": 14,
+    "strict_pct": 14.74,
+    "fell": 4,
+    "le10": 88,
+    "le15": 90,
+    "med_min_cm": 5.16,
+    "mean_min_cm": 7.79,
+    "closed": 88,
+    "med_close_cm": 7.17,
+    "max_q0_err": 1.924328751901072e-14
+  },
+  "by_corner": {
+    "corner1": {
+      "n": 95,
+      "held": 26,
+      "held_pct": 27.37,
+      "strict": 14,
+      "strict_pct": 14.74,
+      "fell": 4,
+      "le10": 88,
+      "le15": 90,
+      "med_min_cm": 5.16,
+      "mean_min_cm": 7.79,
+      "closed": 88,
+      "med_close_cm": 7.17,
+      "max_q0_err": 1.924328751901072e-14
+    },
+    "corner4": {},
+    "corner17": {},
+    "corner20": {}
+  }
+}
